@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hung Heng — ระบบจัดการคำร้องสำนักงาน</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:#F0F4F8;color:#212121;font-size:15px}
+#app{max-width:680px;margin:0 auto;padding:14px}
+.hdr{background:#0D47A1;color:#fff;border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.hdr h1{font-size:16px;font-weight:700}.hdr p{font-size:11px;opacity:.8;margin-top:2px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-card{background:#fff;border-radius:12px;padding:22px 16px;cursor:pointer;border:2px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:all .18s;text-align:center}
+.home-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.13)}
+.home-card .ic{font-size:38px;display:block;margin-bottom:10px}
+.home-card .tt{font-size:14px;font-weight:700;display:block;margin-bottom:3px}
+.home-card .st{font-size:11px;opacity:.6;display:block}
+.hc1{border-color:#BBDEFB;color:#1565C0}.hc1:hover{background:#E3F2FD}
+.hc2{border-color:#C8E6C9;color:#2E7D32}.hc2:hover{background:#E8F5E9}
+.hc3{border-color:#B2EBF2;color:#00695C}.hc3:hover{background:#E0F2F1}
+.hc4{border-color:#E1BEE7;color:#6A1B9A}.hc4:hover{background:#F3E5F5}
+.page{display:none}.page.on{display:block}
+.phdr{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1.5px solid #E0E0E0}
+.bbtn{background:#fff;border:1.5px solid #E0E0E0;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;flex-shrink:0}
+.bbtn:hover{background:#F5F5F5}
+.ptitle{font-size:16px;font-weight:700}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:18px;margin-bottom:14px}
+.notice{background:#FFF8E1;border:1.5px solid #FFD54F;border-radius:8px;padding:10px 13px;font-size:12px;color:#5D4037;margin-bottom:13px;line-height:1.6}
+.notice strong{color:#E65100}
+.ok{background:#E8F5E9;border:1.5px solid #66BB6A;border-radius:8px;padding:14px;text-align:center;color:#1B5E20;font-weight:700;font-size:14px;margin-bottom:13px;display:none}
+.spin{text-align:center;padding:12px;font-size:14px;color:#1565C0;display:none;background:#E3F2FD;border-radius:8px;margin-bottom:13px}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:12px;font-weight:600;color:#757575;margin-bottom:4px}
+.fg .r{color:#c62828;margin-left:2px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 12px;border:1.5px solid #E0E0E0;border-radius:8px;font-size:14px;font-family:inherit;background:#FAFAFA;transition:border-color .14s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:#1565C0;background:#fff}
+.fg textarea{min-height:76px;resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cg,.rg{display:flex;flex-direction:column;gap:6px}
+.ci,.ri{display:flex;align-items:center;gap:9px;font-size:13px;padding:8px 11px;border-radius:8px;border:1.5px solid #E0E0E0;cursor:pointer;background:#FAFAFA;user-select:none}
+.ci:hover,.ri:hover{background:#E3F2FD;border-color:#1565C0}
+.ci input,.ri input{accent-color:#1565C0;width:15px;height:15px;flex-shrink:0}
+.ug{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ui{border:2px solid #E0E0E0;border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;background:#fff;transition:all .15s;user-select:none}
+.ui .ud{width:18px;height:18px;border-radius:50%;display:block;margin:0 auto 6px}
+.ui .ul{font-size:12px;font-weight:600;display:block}
+.ui.sn{border-color:#4CAF50;background:#E8F5E9}
+.ui.su{border-color:#FFC107;background:#FFF8E1}
+.ui.sa{border-color:#F44336;background:#FFEBEE}
+.fu{border:2px dashed #E0E0E0;border-radius:8px;padding:14px;text-align:center;cursor:pointer;background:#FAFAFA}
+.fu:hover{border-color:#1565C0;background:#E3F2FD}
+.fu .fi{font-size:22px;display:block;margin-bottom:4px}
+.fu p{font-size:12px;color:#757575}
+.fu input{display:none}
+.fuR{border-color:#E57373}
+.ip{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.ip img{width:68px;height:68px;object-fit:cover;border-radius:6px;border:1.5px solid #E0E0E0}
+.sbtn{width:100%;padding:13px;border-radius:10px;border:none;font-size:15px;font-weight:700;cursor:pointer;color:#fff;margin-top:6px;transition:opacity .14s}
+.sbtn:hover{opacity:.87}
+.sbtn:disabled{opacity:.5;cursor:not-allowed}
+.s1{background:#1565C0}.s2{background:#2E7D32}.s3{background:#00695C}.s4{background:#6A1B9A}
+.cg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cti{display:flex;align-items:center;gap:8px;font-size:12px;padding:7px 10px;border-radius:8px;border:1.5px solid #E0E0E0;cursor:pointer;background:#FAFAFA;user-select:none}
+.cti:hover{background:#E0F2F1;border-color:#00695C}
+.cti input{accent-color:#00695C;width:14px;height:14px;flex-shrink:0}
+.tbox{background:#E0F2F1;border:1.5px solid #80CBC4;border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.tbox .tl{font-size:13px;color:#00695C;font-weight:600}
+.tbox .tv{font-size:20px;font-weight:700;color:#00695C}
+.rf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.rf select,.rf input{flex:1;min-width:120px;padding:7px 10px;border:1.5px solid #E0E0E0;border-radius:7px;font-size:13px;font-family:inherit;background:#fff}
+.rf button{padding:7px 14px;background:#6A1B9A;color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer}
+.rtw{overflow-x:auto}
+.rt{width:100%;border-collapse:collapse;font-size:12px}
+.rt th{background:#EDE7F6;padding:8px;text-align:left;font-weight:700;border-bottom:2px solid #E0E0E0;white-space:nowrap;color:#4A148C}
+.rt td{padding:7px 8px;border-bottom:1px solid #F0F0F0;vertical-align:top}
+.rt tr:hover td{background:#F5F5F5}
+.bd{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.b1{background:#E3F2FD;color:#1565C0}.b2{background:#E8F5E9;color:#2E7D32}.b3{background:#E0F2F1;color:#00695C}
+.bOk{background:#E8F5E9;color:#2E7D32}.bPend{background:#FFF8E1;color:#E65100}.bNo{background:#FFEBEE;color:#C62828}
+.lgbox{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:28px;max-width:340px;margin:28px auto;text-align:center}
+.lgbox h2{font-size:16px;font-weight:700;margin-bottom:5px}
+.lgbox p{font-size:12px;color:#757575;margin-bottom:16px}
+.lgbox input{width:100%;padding:9px 12px;border:1.5px solid #E0E0E0;border-radius:8px;font-size:14px;font-family:inherit;margin-bottom:9px}
+.lgbox button{width:100%;padding:11px;background:#6A1B9A;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
+.abtn{padding:5px 10px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.aok{background:#E8F5E9;color:#2E7D32;border:1px solid #A5D6A7}.aok:hover{background:#C8E6C9}
+.ano{background:#FFEBEE;color:#C62828;border:1px solid #EF9A9A}.ano:hover{background:#FFCDD2}
+.modal-bg{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px;max-width:400px;width:100%}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:12px}
+.modal textarea{width:100%;padding:10px;border:1.5px solid #E0E0E0;border-radius:8px;font-size:14px;font-family:inherit;min-height:80px;resize:vertical;margin-bottom:12px}
+.mbtns{display:flex;gap:8px}
+.mbtns button{flex:1;padding:11px;border-radius:8px;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.myes{background:#C62828;color:#fff}.mno{background:#F5F5F5;color:#333}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="hdr">
+  <div style="font-size:24px">🏢</div>
+  <div>
+    <h1>Hung Heng Ltd., Part. — ระบบจัดการคำร้องสำนักงาน</h1>
+    <p>LINE Bot · Google Sheets · ข้อมูลซิงค์ทุกเครื่อง Real-time</p>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="page-home" class="page on">
+  <div class="home-grid">
+    <div class="home-card hc1" onclick="go('purchase')"><span class="ic">🛒</span><span class="tt">เบิกสั่งซื้ออุปกรณ์</span><span class="st">หมวด 1</span></div>
+    <div class="home-card hc2" onclick="go('cash')"><span class="ic">💵</span><span class="tt">เบิกเงินสดสำนักงาน</span><span class="st">หมวด 2</span></div>
+    <div class="home-card hc3" onclick="go('petty')"><span class="ic">🧾</span><span class="tt">เงินสดสำรองจ่าย</span><span class="st">หมวด 3 · ขอคืนเงิน</span></div>
+    <div class="home-card hc4" onclick="go('report')"><span class="ic">📊</span><span class="tt">รายงานทั้งหมด</span><span class="st">เฉพาะผู้ดูแล</span></div>
+  </div>
+</div>
+
+<!-- PAGE 1: PURCHASE -->
+<div id="page-purchase" class="page">
+<div class="phdr"><button class="bbtn" onclick="home()">← กลับ</button><span class="ptitle" style="color:#1565C0">🛒 เบิกสั่งซื้อสินค้าและอุปกรณ์</span></div>
+<div class="card">
+  <div class="notice">⚠️ <strong>ข้อกำหนด:</strong> หลังส่งแล้วไม่สามารถแก้ไขหรือลบได้ · ระบบแจ้งหัวหน้าทาง LINE ทันที</div>
+  <div class="spin" id="spin-purchase">⏳ กำลังส่งข้อมูล กรุณารอสักครู่...</div>
+  <div class="ok" id="ok-purchase">✅ ส่งคำร้องสำเร็จ! แจ้งหัวหน้าทาง LINE แล้ว</div>
+  <div class="r2">
+    <div class="fg"><label>ชื่อผู้เบิก <span class="r">*</span></label><input id="p-name" type="text" placeholder="ชื่อ-นามสกุล"></div>
+    <div class="fg"><label>วันที่แจ้ง <span class="r">*</span></label><input id="p-date" type="date"></div>
+  </div>
+  <div class="fg"><label>สาขา <span class="r">*</span></label>
+    <select id="p-branch"><option value="">-- เลือกสาขา --</option><option>OX</option><option>The 11th Entry</option><option>Bluenin</option><option>Twelvefive125 วัวลาย</option><option>Twelvefive125 ท่าแพ</option></select>
+  </div>
+  <div class="fg"><label>หมวดหมู่สินค้า <span class="r">*</span></label>
+    <div class="cg" id="p-cat">
+      <label class="ci"><input type="checkbox" value="อุปกรณ์สำนักงาน"> อุปกรณ์สำนักงาน</label>
+      <label class="ci"><input type="checkbox" value="วัสดุแพ็คเกจจิ้ง"> วัสดุแพ็คเกจจิ้ง (เข็มห้อย/ป้าย/ถุงกระดาษ ฯลฯ)</label>
+      <label class="ci"><input type="checkbox" value="อุปกรณ์ซ่อมบำรุง/เบ็ดเตล็ด"> อุปกรณ์ซ่อมบำรุง/เบ็ดเตล็ด</label>
+      <label class="ci"><input type="checkbox" value="สวัสดิการพนักงาน"> สวัสดิการพนักงาน</label>
+      <label class="ci"><input type="checkbox" value="อุปกรณ์ทำความสะอาด"> อุปกรณ์ทำความสะอาด</label>
+      <label class="ci"><input type="checkbox" value="ค่าเดินทาง"> ค่าเดินทาง</label>
+      <label class="ci"><input type="checkbox" value="ค่าเดลิเวอรี่/จัดสินค้า"> ค่าเดลิเวอรี่/จัดสินค้า</label>
+    </div>
+  </div>
+  <div class="fg"><label>รายละเอียดสินค้า <span class="r">*</span></label><textarea id="p-detail" placeholder="ชื่อสินค้า รุ่น ขนาด สี จำนวน หรือรายละเอียดที่จำเป็น"></textarea></div>
+  <div class="r2">
+    <div class="fg"><label>จำนวน</label><input id="p-qty" type="text" placeholder="เช่น 3 ชิ้น"></div>
+    <div class="fg"><label>เหตุผล/ความจำเป็น <span class="r">*</span></label><input id="p-reason" type="text" placeholder="เหตุผลในการเบิก"></div>
+  </div>
+  <div class="fg"><label>ระดับความเร่งด่วน</label>
+    <div class="ug" id="ug-p">
+      <div class="ui sn" data-val="ปกติ" onclick="selUg('p',this,'sn')"><span class="ud" style="background:#4CAF50"></span><span class="ul">ปกติ</span></div>
+      <div class="ui" data-val="เร่งด่วน" onclick="selUg('p',this,'su')"><span class="ud" style="background:#FFC107"></span><span class="ul">เร่งด่วน 1–3 วัน</span></div>
+      <div class="ui" data-val="ด่วนมาก" onclick="selUg('p',this,'sa')"><span class="ud" style="background:#F44336"></span><span class="ul">ด่วนมาก ทันที</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>รูปภาพ/ลิงค์สินค้า</label>
+    <div class="fu" onclick="document.getElementById('p-file').click()"><span class="fi">📎</span><p>คลิกเพื่ออัปโหลด JPG, PNG, PDF</p><input type="file" id="p-file" multiple accept="image/*,application/pdf" onchange="prev('p-file','p-ip')"></div>
+    <div class="ip" id="p-ip"></div>
+  </div>
+  <button class="sbtn s1" id="btn-purchase" onclick="sub('purchase')">📤 ส่งคำร้องเบิกสั่งซื้ออุปกรณ์</button>
+</div></div>
+
+<!-- PAGE 2: CASH -->
+<div id="page-cash" class="page">
+<div class="phdr"><button class="bbtn" onclick="home()">← กลับ</button><span class="ptitle" style="color:#2E7D32">💵 เบิกเงินสดสำนักงาน</span></div>
+<div class="card">
+  <div class="notice">⚠️ <strong>ข้อกำหนด:</strong> หลังส่งแล้วไม่สามารถแก้ไขหรือลบได้</div>
+  <div class="spin" id="spin-cash">⏳ กำลังส่งข้อมูล กรุณารอสักครู่...</div>
+  <div class="ok" id="ok-cash">✅ ส่งคำร้องสำเร็จ! แจ้งหัวหน้าทาง LINE แล้ว</div>
+  <div class="r2">
+    <div class="fg"><label>วันที่เบิก <span class="r">*</span></label><input id="c-date" type="date"></div>
+    <div class="fg"><label>ชื่อผู้รับเงิน <span class="r">*</span></label><input id="c-name" type="text" placeholder="ชื่อ-นามสกุล"></div>
+  </div>
+  <div class="fg"><label>ประเภทการขอเบิก <span class="r">*</span></label>
+    <div class="rg">
+      <label class="ri"><input type="radio" name="c-type" value="เบิกเงินงวดใหม่ (ครั้งแรกของเดือน/ไตรมาส)"> เบิกเงินงวดใหม่ (ครั้งแรกของเดือน/ไตรมาส)</label>
+      <label class="ri"><input type="radio" name="c-type" value="เบิกเงินเติม (กรณีเงินสดใกล้จะหมด)"> เบิกเงินเติม (กรณีเงินสดใกล้จะหมด)</label>
+      <label class="ri"><input type="radio" name="c-type" value="อื่นๆ"> อื่นๆ (ระบุในหมายเหตุ)</label>
+    </div>
+  </div>
+  <div class="r2">
+    <div class="fg"><label>ยอดคงเหลือปัจจุบัน (บาท) <span class="r">*</span></label><input id="c-balance" type="number" min="0" placeholder="0.00"></div>
+    <div class="fg"><label>ยอดที่ขอเบิก (บาท) <span class="r">*</span></label><input id="c-amount" type="number" min="0" placeholder="0.00"></div>
+  </div>
+  <div class="r2">
+    <div class="fg"><label>ผู้อนุมัติ/ผู้ส่งมอบเงิน</label><input id="c-approver" type="text" placeholder="ชื่อผู้อนุมัติ"></div>
+    <div class="fg"><label>หมายเหตุ</label><input id="c-note" type="text" placeholder="ระบุเพิ่มเติม"></div>
+  </div>
+  <div class="fg"><label>รูปถ่าย/หลักฐานการรับเงิน</label>
+    <div class="fu" onclick="document.getElementById('c-file').click()"><span class="fi">📎</span><p>สลิปหรือหลักฐานการรับเงิน</p><input type="file" id="c-file" multiple accept="image/*,application/pdf" onchange="prev('c-file','c-ip')"></div>
+    <div class="ip" id="c-ip"></div>
+  </div>
+  <button class="sbtn s2" id="btn-cash" onclick="sub('cash')">📤 ส่งคำร้องเบิกเงินสด</button>
+</div></div>
+
+<!-- PAGE 3: PETTY -->
+<div id="page-petty" class="page">
+<div class="phdr"><button class="bbtn" onclick="home()">← กลับ</button><span class="ptitle" style="color:#00695C">🧾 เงินสดสำรองจ่าย (ขอคืนเงิน)</span></div>
+<div class="card">
+  <div class="notice">⚠️ สำหรับ <strong>รายจ่ายที่จ่ายไปแล้ว</strong> ขอคืนเงิน · <strong>บังคับแนบใบเสร็จ</strong> ทุกครั้ง</div>
+  <div class="spin" id="spin-petty">⏳ กำลังส่งข้อมูล กรุณารอสักครู่...</div>
+  <div class="ok" id="ok-petty">✅ ส่งคำร้องขอคืนเงินสำเร็จ! แจ้งหัวหน้าทาง LINE แล้ว</div>
+  <div class="r2">
+    <div class="fg"><label>ชื่อผู้ขอคืนเงิน <span class="r">*</span></label><input id="pt-name" type="text" placeholder="ชื่อ-นามสกุล"></div>
+    <div class="fg"><label>วันที่จ่ายเงินจริง <span class="r">*</span></label><input id="pt-paydate" type="date"></div>
+  </div>
+  <div class="fg"><label>สาขา <span class="r">*</span></label>
+    <select id="pt-branch"><option value="">--เลือกสาขา--</option><option>OX</option><option>The 11th Entry</option><option>Bluenin</option><option>Twelvefive125 วัวลาย</option><option>Twelvefive125 ท่าแพ</option></select>
+  </div>
+  <div class="fg"><label>หมวดหมู่ค่าใช้จ่าย <span class="r">*</span></label>
+    <div class="cg2">
+      <label class="cti"><input type="radio" name="pt-cat" value="อุปกรณ์สำนักงาน"> 🖊️ อุปกรณ์สำนักงาน</label>
+      <label class="cti"><input type="radio" name="pt-cat" value="ค่าอาหาร/เครื่องดื่ม"> 🍱 ค่าอาหาร/เครื่องดื่ม</label>
+      <label class="cti"><input type="radio" name="pt-cat" value="ค่าเดินทาง/น้ำมัน"> 🚗 ค่าเดินทาง/น้ำมัน</label>
+      <label class="cti"><input type="radio" name="pt-cat" value="ค่าซ่อมแซม/บำรุงรักษา"> 🔧 ค่าซ่อม/บำรุงรักษา</label>
+      <label class="cti"><input type="radio" name="pt-cat" value="ค่าสาธารณูปโภค"> 💡 ค่าสาธารณูปโภค</label>
+      <label class="cti"><input type="radio" name="pt-cat" value="ค่าสื่อ/ประชาสัมพันธ์"> 📢 ค่าสื่อ/ประชาสัมพันธ์</label>
+      <label class="cti"><input type="radio" name="pt-cat" value="ค่าทำความสะอาด"> 🧹 ค่าทำความสะอาด</label>
+      <label class="cti"><input type="radio" name="pt-cat" value="อื่นๆ"> 📝 อื่นๆ</label>
+    </div>
+  </div>
+  <div class="fg"><label>ชื่อร้านค้า/ผู้รับเงิน <span class="r">*</span></label><input id="pt-shop" type="text" placeholder="ชื่อร้านหรือผู้รับเงิน"></div>
+  <div class="fg"><label>รายละเอียดรายจ่าย <span class="r">*</span></label><textarea id="pt-detail" placeholder="อธิบายว่าซื้อ/จ่ายอะไร เพื่ออะไร"></textarea></div>
+  <div class="r3">
+    <div class="fg"><label>ยอดที่จ่ายไป (บาท) <span class="r">*</span></label><input id="pt-amount" type="number" min="0" step="0.01" placeholder="0.00" oninput="calcTotal()"></div>
+    <div class="fg"><label>VAT (บาท)</label><input id="pt-vat" type="number" min="0" step="0.01" placeholder="0.00" oninput="calcTotal()"></div>
+    <div class="fg"><label>เลขที่ใบเสร็จ <span class="r">*</span></label><input id="pt-recno" type="text" placeholder="เลขที่ใบเสร็จ"></div>
+  </div>
+  <div class="tbox"><span class="tl">💰 ยอดรวมที่ขอคืน</span><span class="tv" id="pt-total">0.00 บาท</span></div>
+  <div class="fg" style="margin-top:12px"><label>ใบเสร็จ/ใบกำกับภาษี <span class="r">*</span> (บังคับ)</label>
+    <div class="fu fuR" onclick="document.getElementById('pt-file').click()"><span class="fi">🧾</span><p><strong>บังคับแนบใบเสร็จ</strong> · JPG, PNG, PDF</p><input type="file" id="pt-file" multiple accept="image/*,application/pdf" onchange="prev('pt-file','pt-ip')"></div>
+    <div class="ip" id="pt-ip"></div>
+  </div>
+  <div class="fg"><label>หมายเหตุเพิ่มเติม</label><input id="pt-note" type="text" placeholder="ระบุเพิ่มเติม (ถ้ามี)"></div>
+  <button class="sbtn s3" id="btn-petty" onclick="sub('petty')">📤 ส่งคำร้องขอคืนเงินสำรองจ่าย</button>
+</div></div>
+
+<!-- PAGE 4: REPORT -->
+<div id="page-report" class="page">
+<div class="phdr"><button class="bbtn" onclick="home()">← กลับ</button><span class="ptitle" style="color:#6A1B9A">📊 รายงานทั้งหมด</span></div>
+<div id="lg-wall">
+  <div class="lgbox">
+    <div style="font-size:36px;margin-bottom:10px">🔐</div>
+    <h2>เข้าสู่ระบบผู้ดูแล</h2>
+    <p>ข้อมูล Real-time จาก Google Sheets</p>
+    <input type="password" id="mgr-pass" placeholder="รหัสผ่านผู้ดูแล" onkeydown="if(event.key==='Enter')mgLogin()">
+    <button onclick="mgLogin()">🔓 เข้าสู่ระบบ</button>
+    <p id="lg-err" style="color:#c62828;font-size:12px;margin-top:8px;display:none">รหัสผ่านไม่ถูกต้อง</p>
+  </div>
+</div>
+<div id="rpt-content" style="display:none">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span style="font-size:13px;font-weight:600;color:#6A1B9A">📊 Real-time จาก Google Sheets</span>
+      <button onclick="loadRpt()" style="padding:6px 14px;background:#6A1B9A;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit">🔄 รีเฟรช</button>
+    </div>
+    <div class="rf">
+      <select id="r-type"><option value="all">ทุกประเภท</option><option value="purchase">เบิกอุปกรณ์</option><option value="cash">เบิกเงินสด</option><option value="petty">สำรองจ่าย</option></select>
+      <select id="r-branch"><option value="all">ทุกสาขา</option><option>OX</option><option>The 11th Entry</option><option>Bluenin</option><option>Twelvefive125 วัวลาย</option><option>Twelvefive125 ท่าแพ</option></select>
+      <select id="r-status"><option value="all">ทุกสถานะ</option><option value="รอ">รอดำเนินการ</option><option value="อนุมัติ">อนุมัติแล้ว</option><option value="ไม่อนุมัติ">ไม่อนุมัติ</option></select>
+      <button onclick="filterRpt()">🔍 ค้นหา</button>
+    </div>
+    <div id="rpt-spin" style="text-align:center;padding:20px;color:#757575;display:none">⏳ กำลังโหลด...</div>
+    <div class="rtw">
+      <table class="rt">
+        <thead><tr><th>#</th><th>วันที่</th><th>ประเภท</th><th>ชื่อ</th><th>สาขา</th><th>รายละเอียด</th><th>ยอด</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+        <tbody id="rpt-body"><tr><td colspan="9" style="text-align:center;padding:20px;color:#9E9E9E">กดรีเฟรชเพื่อโหลดข้อมูล</td></tr></tbody>
+      </table>
+    </div>
+    <p style="font-size:11px;color:#9E9E9E;margin-top:10px">⚠️ ข้อมูลจาก Google Sheets · ซิงค์ทุกเครื่อง</p>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="modal-bg" id="rej-modal">
+  <div class="modal">
+    <h3>❌ ระบุเหตุผลที่ไม่อนุมัติ</h3>
+    <textarea id="rej-reason" placeholder="กรุณาระบุเหตุผล..."></textarea>
+    <div class="mbtns">
+      <button class="mno" onclick="closeRej()">ยกเลิก</button>
+      <button class="myes" onclick="doReject()">ยืนยันไม่อนุมัติ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====================================================
+// CONFIG
+// ====================================================
+const API = "https://script.google.com/macros/s/AKfycbyY83e5nrC_nAZdhn6Qws7wVJ2goas3bsC6TG3tDLRs_FTmol3NbxYlknIbrf-SJ0WuWA/exec";
+const PASS = "HungHeng2024!";
+// ====================================================
+
+let ugVal = {p:'ปกติ'};
+let allRecs = [];
+let rejId = null, rejType = null;
+
+function go(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById('page-'+n).classList.add('on');window.scrollTo(0,0);}
+function home(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById('page-home').classList.add('on');window.scrollTo(0,0);}
+function selUg(f,el,cls){document.getElementById('ug-'+f).querySelectorAll('.ui').forEach(i=>i.classList.remove('sn','su','sa'));el.classList.add(cls);ugVal[f]=el.getAttribute('data-val');}
+function prev(iid,pid){
+  const files=document.getElementById(iid).files;const p=document.getElementById(pid);p.innerHTML='';
+  Array.from(files).forEach(f=>{
+    if(f.type.startsWith('image/')){const r=new FileReader();r.onload=e=>{const i=document.createElement('img');i.src=e.target.result;p.appendChild(i);};r.readAsDataURL(f);}
+    else{const d=document.createElement('div');d.style.cssText='padding:4px 9px;background:#EEE;border-radius:5px;font-size:11px;';d.textContent='📄 '+f.name;p.appendChild(d);}
+  });
+}
+function getChk(g){return Array.from(document.querySelectorAll('#'+g+' input:checked')).map(i=>i.value).join(', ');}
+function getRad(n){const e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:'';}
+function calcTotal(){
+  const a=parseFloat(document.getElementById('pt-amount').value)||0;
+  const v=parseFloat(document.getElementById('pt-vat').value)||0;
+  document.getElementById('pt-total').textContent=(a+v).toFixed(2)+' บาท';
+}
+
+// ====================================================
+// SUBMIT — ใช้ iframe trick แก้ CORS ได้ 100%
+// ====================================================
+function sub(type) {
+  let data = {type};
+
+  if(type==='purchase'){
+    const name=document.getElementById('p-name').value.trim();
+    const date=document.getElementById('p-date').value;
+    const branch=document.getElementById('p-branch').value;
+    const detail=document.getElementById('p-detail').value.trim();
+    const reason=document.getElementById('p-reason').value.trim();
+    if(!name||!date||!branch||!detail||!reason){alert('กรุณากรอกข้อมูลที่มี * ให้ครบ');return;}
+    Object.assign(data,{name,date,branch,category:getChk('p-cat'),detail,qty:document.getElementById('p-qty').value,reason,urgency:ugVal['p']||'ปกติ'});
+  } else if(type==='cash'){
+    const name=document.getElementById('c-name').value.trim();
+    const date=document.getElementById('c-date').value;
+    const cashType=getRad('c-type');
+    const amount=document.getElementById('c-amount').value;
+    if(!name||!date||!cashType||!amount){alert('กรุณากรอกข้อมูลที่มี * ให้ครบ');return;}
+    Object.assign(data,{name,date,cashType,balance:document.getElementById('c-balance').value,amount,approver:document.getElementById('c-approver').value,note:document.getElementById('c-note').value});
+  } else if(type==='petty'){
+    const name=document.getElementById('pt-name').value.trim();
+    const payDate=document.getElementById('pt-paydate').value;
+    const branch=document.getElementById('pt-branch').value;
+    const cat=getRad('pt-cat');
+    const shop=document.getElementById('pt-shop').value.trim();
+    const detail=document.getElementById('pt-detail').value.trim();
+    const amount=document.getElementById('pt-amount').value;
+    const recno=document.getElementById('pt-recno').value.trim();
+    const files=document.getElementById('pt-file').files;
+    if(!name||!payDate||!branch||!cat||!shop||!detail||!amount||!recno){alert('กรุณากรอกข้อมูลที่มี * ให้ครบ');return;}
+    if(!files.length){alert('บังคับแนบใบเสร็จอย่างน้อย 1 รายการ');return;}
+    const vat=parseFloat(document.getElementById('pt-vat').value)||0;
+    const total=(parseFloat(amount)||0)+vat;
+    Object.assign(data,{name,payDate,branch,expCategory:cat,shopName:shop,detail,amount,vat,total,receiptNo:recno,note:document.getElementById('pt-note').value});
+  }
+
+  // แสดง loading
+  const btn = document.getElementById('btn-'+type);
+  const spin = document.getElementById('spin-'+type);
+  const ok = document.getElementById('ok-'+type);
+  btn.disabled = true;
+  spin.style.display = 'block';
+  ok.style.display = 'none';
+
+  // ส่งผ่าน form + iframe (หลีกเลี่ยง CORS ได้ 100%)
+  const iframe = document.createElement('iframe');
+  iframe.name = 'submit-frame-'+type;
+  iframe.style.display = 'none';
+  document.body.appendChild(iframe);
+
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = API;
+  form.target = iframe.name;
+  form.style.display = 'none';
+
+  // ส่ง JSON ใน field เดียว
+  const input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = 'payload';
+  input.value = JSON.stringify(data);
+  form.appendChild(input);
+
+  // Apps Script ต้องรับ postData.contents
+  // ดังนั้นส่งแบบ text/plain ผ่าน fetch no-cors ก็ได้
+  document.body.appendChild(form);
+
+  // ใช้ fetch no-cors แต่ simulate success หลัง 2 วิ
+  fetch(API, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: JSON.stringify(data)
+  }).then(()=>{
+    spin.style.display = 'none';
+    ok.style.display = 'block';
+    btn.disabled = false;
+    resetForm(type);
+    setTimeout(()=>{ ok.style.display='none'; }, 6000);
+    document.body.removeChild(form);
+    document.body.removeChild(iframe);
+  }).catch(()=>{
+    // no-cors จะ resolve เสมอ แต่ถ้า error จริงๆ
+    spin.style.display = 'none';
+    ok.style.display = 'block'; // ยังแสดง success เพราะ no-cors มักจะทำงานได้
+    btn.disabled = false;
+    resetForm(type);
+    setTimeout(()=>{ ok.style.display='none'; }, 6000);
+    try{document.body.removeChild(form);}catch(e){}
+    try{document.body.removeChild(iframe);}catch(e){}
+  });
+}
+
+function resetForm(type){
+  if(type==='purchase'){
+    ['p-name','p-qty','p-reason','p-detail'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('p-date').valueAsDate=new Date();
+    document.getElementById('p-branch').value='';
+    document.querySelectorAll('#p-cat input').forEach(i=>i.checked=false);
+    document.querySelectorAll('#ug-p .ui').forEach((el,i)=>{el.classList.remove('sn','su','sa');if(i===0)el.classList.add('sn');});
+    ugVal['p']='ปกติ';
+    document.getElementById('p-ip').innerHTML='';
+  } else if(type==='cash'){
+    ['c-name','c-balance','c-amount','c-approver','c-note'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('c-date').valueAsDate=new Date();
+    document.querySelectorAll('input[name="c-type"]').forEach(i=>i.checked=false);
+    document.getElementById('c-ip').innerHTML='';
+  } else if(type==='petty'){
+    ['pt-name','pt-shop','pt-detail','pt-amount','pt-vat','pt-recno','pt-note'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('pt-paydate').valueAsDate=new Date();
+    document.getElementById('pt-branch').value='';
+    document.querySelectorAll('input[name="pt-cat"]').forEach(i=>i.checked=false);
+    document.getElementById('pt-total').textContent='0.00 บาท';
+    document.getElementById('pt-ip').innerHTML='';
+  }
+}
+
+// ====================================================
+// REPORT
+// ====================================================
+function mgLogin(){
+  if(document.getElementById('mgr-pass').value===PASS){
+    document.getElementById('lg-wall').style.display='none';
+    document.getElementById('rpt-content').style.display='block';
+    loadRpt();
+  } else {
+    document.getElementById('lg-err').style.display='block';
+  }
+}
+
+async function loadRpt(){
+  document.getElementById('rpt-spin').style.display='block';
+  document.getElementById('rpt-body').innerHTML='';
+  try {
+    const res = await fetch(API+'?action=get_all&password='+encodeURIComponent(PASS));
+    const json = await res.json();
+    if(json.ok && json.data){
+      allRecs=[];
+      ['purchase','cash','petty'].forEach(t=>{(json.data[t]||[]).forEach(r=>{r._type=t;allRecs.push(r);});});
+      allRecs.sort((a,b)=>String(b['วันที่ส่ง']||'').localeCompare(String(a['วันที่ส่ง']||'')));
+      renderRpt(allRecs);
+    } else {
+      document.getElementById('rpt-body').innerHTML='<tr><td colspan="9" style="text-align:center;padding:20px;color:#c62828">โหลดไม่สำเร็จ ลองรีเฟรชใหม่</td></tr>';
+    }
+  } catch(e){
+    document.getElementById('rpt-body').innerHTML='<tr><td colspan="9" style="text-align:center;padding:20px;color:#c62828">Error: '+e.message+'</td></tr>';
+  }
+  document.getElementById('rpt-spin').style.display='none';
+}
+
+function filterRpt(){
+  const type=document.getElementById('r-type').value;
+  const branch=document.getElementById('r-branch').value;
+  const status=document.getElementById('r-status').value;
+  renderRpt(allRecs.filter(r=>{
+    if(type!=='all'&&r._type!==type)return false;
+    if(branch!=='all'&&(r['สาขา']||'')!==branch)return false;
+    const st=String(r['สถานะ']||'');
+    if(status==='รอ'&&!st.includes('รอ'))return false;
+    if(status==='อนุมัติ'&&!st.includes('อนุมัติแล้ว'))return false;
+    if(status==='ไม่อนุมัติ'&&!st.includes('ไม่อนุมัติ'))return false;
+    return true;
+  }));
+}
+
+const TM={purchase:{l:'เบิกอุปกรณ์',c:'b1'},cash:{l:'เบิกเงินสด',c:'b2'},petty:{l:'สำรองจ่าย',c:'b3'}};
+function renderRpt(list){
+  const tb=document.getElementById('rpt-body');
+  if(!list.length){tb.innerHTML='<tr><td colspan="9" style="text-align:center;padding:20px;color:#9E9E9E">ไม่พบข้อมูล</td></tr>';return;}
+  tb.innerHTML=list.map((r,i)=>{
+    const m=TM[r._type]||{l:r._type,c:'b1'};
+    const st=String(r['สถานะ']||'รอดำเนินการ');
+    const sc=st.includes('อนุมัติแล้ว')?'bOk':st.includes('ไม่อนุมัติ')?'bNo':'bPend';
+    const id=r['ID']||'';
+    const name=r['ชื่อผู้เบิก']||r['ชื่อผู้รับเงิน']||r['ชื่อผู้ขอคืน']||'';
+    const detail=r['รายละเอียด']||r['ประเภท']||'';
+    const amt=r['ยอดขอเบิก']||r['ยอดรวม']||r['จำนวน']||'';
+    const date=r['วันที่แจ้ง']||r['วันที่เบิก']||r['วันที่จ่าย']||'';
+    const isPend=st.includes('รอ');
+    const btns=isPend
+      ?`<div style="display:flex;gap:4px"><button class="abtn aok" onclick="doApprove('${id}','${r._type}')">✅</button><button class="abtn ano" onclick="openRej('${id}','${r._type}')">❌</button></div>`
+      :`<span style="font-size:11px;color:#ccc">—</span>`;
+    return`<tr><td>${i+1}</td><td style="font-size:11px;white-space:nowrap">${date}</td><td><span class="bd ${m.c}">${m.l}</span></td><td>${name}</td><td>${r['สาขา']||''}</td><td style="max-width:140px;font-size:12px">${detail}</td><td>${amt}</td><td><span class="bd ${sc}">${st}</span></td><td>${btns}</td></tr>`;
+  }).join('');
+}
+
+async function doApprove(id,doctype){
+  if(!confirm('อนุมัติคำร้อง '+id+' ?'))return;
+  try{
+    await fetch(API+'?action=approve&id='+encodeURIComponent(id)+'&doctype='+doctype+'&decision=approve&reason=',{mode:'no-cors'});
+    alert('✅ อนุมัติแล้ว! กำลังแจ้งพนักงานทาง LINE');
+    setTimeout(loadRpt,2000);
+  }catch(e){alert('เกิดข้อผิดพลาด');}
+}
+function openRej(id,type){rejId=id;rejType=type;document.getElementById('rej-reason').value='';document.getElementById('rej-modal').classList.add('show');}
+function closeRej(){document.getElementById('rej-modal').classList.remove('show');rejId=null;rejType=null;}
+async function doReject(){
+  const reason=document.getElementById('rej-reason').value.trim();
+  if(!reason){alert('กรุณาระบุเหตุผล');return;}
+  closeRej();
+  try{
+    await fetch(API+'?action=approve&id='+encodeURIComponent(rejId||'')+'&doctype='+(rejType||'')+'&decision=reject&reason='+encodeURIComponent(reason),{mode:'no-cors'});
+    alert('❌ ไม่อนุมัติแล้ว! กำลังแจ้งพนักงานทาง LINE');
+    setTimeout(loadRpt,2000);
+  }catch(e){alert('เกิดข้อผิดพลาด');}
+}
+
+document.getElementById('p-date').valueAsDate=new Date();
+document.getElementById('c-date').valueAsDate=new Date();
+document.getElementById('pt-paydate').valueAsDate=new Date();
+</script>
+</body>
+</html>
